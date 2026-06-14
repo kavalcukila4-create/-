@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>STRIDE RUN — Беговой клуб</title>
+  <style>
+    :root {
+      --p: #ff4d00;
+      --pd: #e04400;
+      --bg: #0f0f0f;
+      --bg2: #161616;
+      --card: #1e1e1e;
+      --txt: #f4f4f4;
+      --gray: #888;
+      --grad: linear-gradient(135deg, #ff4d00, #ff8c00);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--txt); line-height: 1.55; overflow-x: hidden; }
+    a { text-decoration: none; color: inherit; }
+    ul { list-style: none; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+    section { padding: 80px 0; }
+    h1, h2, h3 { font-weight: 700; text-transform: uppercase; }
+    .btn { display: inline-block; padding: 12px 28px; border-radius: 6px; font-weight: 600; cursor: pointer; transition: .3s; border: none; }
+    .btn-p { background: var(--grad); color: #fff; }
+    .btn-p:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(255,77,0,.35); }
+    .btn-o { background: transparent; border: 2px solid var(--gray); color: var(--txt); }
+    .btn-o:hover { border-color: var(--p); color: var(--p); }
+    .st { font-size: 2rem; text-align: center; margin-bottom: 12px; }
+    .st span { color: var(--p); }
+    .sd { text-align: center; color: var(--gray); max-width: 550px; margin: 0 auto 45px; }
+    .fade { opacity: 0; transform: translateY(25px); transition: .6s ease-out; }
+    .fade.show { opacity: 1; transform: translateY(0); }
+
+    /* Header */
+    header { position: fixed; top: 0; left: 0; width: 100%; padding: 15px 0; z-index: 100; transition: .3s; }
+    header.scrolled { background: rgba(15,15,15,.95); backdrop-filter: blur(10px); padding: 10px 0; box-shadow: 0 2px 15px rgba(0,0,0,.5); }
+    .nav { display: flex; justify-content: space-between; align-items: center; }
+    .logo { font-size: 1.5rem; font-weight: 800; letter-spacing: 2px; }
+    .logo span { color: var(--p); }
+    .nav-links { display: flex; gap: 25px; }
+    .nav-links a { font-size: .9rem; font-weight: 500; transition: .3s; position: relative; }
+    .nav-links a::after { content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 2px; background: var(--p); transition: .3s; }
+    .nav-links a:hover { color: var(--p); }
+    .nav-links a:hover::after { width: 100%; }
+    .menu { display: none; font-size: 1.6rem; cursor: pointer; }
+
+    /* Hero */
+    .hero { min-height: 100vh; display: flex; align-items: center; justify-content: center; text-align: center; background: linear-gradient(rgba(0,0,0,.65), rgba(0,0,0,.8)), url('https://images.unsplash.com/photo-1552674605-db6ffd4facb5?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat; }
+    .hero h1 { font-size: 3.5rem; margin-bottom: 15px; line-height: 1.1; }
+    .hero h1 span { background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .hero p { font-size: 1.1rem; color: #ccc; margin-bottom: 30px; max-width: 520px; margin-left: auto; margin-right: auto; }
+    .hero-btns { display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; }
+
+    /* Stats */
+    .stats { background: var(--bg2); padding: 45px 0; }
+    .st-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; text-align: center; }
+    .st-num { font-size: 2.5rem; font-weight: 800; color: var(--p); }
+    .st-txt { color: var(--gray); font-size: .9rem; margin-top: 5px; }
+
+    /* About */
+    .about-g { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; align-items: center; }
+    .about-img { border-radius: 12px; height: 320px; overflow: hidden; }
+    .about-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .about-txt h2 { font-size: 1.8rem; margin-bottom: 15px; }
+    .about-txt h2 span { color: var(--p); }
+    .about-txt p { color: var(--gray); margin-bottom: 12px; }
+    .feat { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; }
+    .feat-item { display: flex; align-items: center; gap: 8px; font-size: .9rem; }
+
+    /* Programs */
+    .programs { background: var(--bg2); }
+    .prog-g { display: grid; grid-template-columns: repeat(3, 1fr); gap: 25px; }
+    .prog-c { background: var(--card); padding: 30px 22px; border-radius: 10px; border: 1px solid #2a2a2a; transition: .3s; }
+    .prog-c:hover { border-color: var(--p); transform: translateY(-5px); }
+    .prog-ic { font-size: 2rem; margin-bottom: 12px; }
+    .prog-c h3 { font-size: 1.15rem; margin-bottom: 8px; }
+    .prog-c p { color: var(--gray); font-size: .9rem; margin-bottom: 15px; }
+    .prog-det { font-size: .85rem; color: var(--gray); }
+    .prog-det b { color: var(--txt); display: inline-block; min-width: 80px; }
+
+    /* Schedule */
+    .sched { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 10px; overflow: hidden; margin-top: 10px; }
+    .sched th, .sched td { padding: 14px 10px; text-align: center; border-bottom: 1px solid #2a2a2a; }
+    .sched th { background: #222; color: var(--p); font-size: .75rem; text-transform: uppercase; letter-spacing: 1px; }
+    .sched td { color: var(--gray); font-size: .85rem; }
+    .sched tr:hover td { background: #252525; color: #fff; }
+    .sched .on { color: #fff; font-weight: 600; }
+
+    /* Pricing */
+    .pricing { background: var(--bg2); }
+    .price-g { display: grid; grid-template-columns: repeat(3, 1fr); gap: 25px; align-items: start; }
+    .price-c { background: var(--card); padding: 35px 22px; border-radius: 10px; text-align: center; border: 1px solid #2a2a2a; }
+    .price-c.pop { border-color: var(--p); transform: scale(1.04); }
+    .price-c.pop::after { content: 'Популярный'; position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: var(--grad); padding: 4px 14px; border-radius: 20px; font-size: .7rem; font-weight: 700; }
+    .price-c h3 { font-size: 1.1rem; margin-bottom: 8px; }
+    .price-am { font-size: 2.4rem; font-weight: 800; margin: 15px 0 25px; }
+    .price-am span { font-size: .9rem; color: var(--gray); font-weight: 400; }
+    .price-feat { margin: 0 0 25px; text-align: left; }
+    .price-feat li { margin-bottom: 8px; color: var(--gray); font-size: .9rem; }
+    .price-feat .y::before { content: '✓ '; color: var(--p); font-weight: bold; }
+    .price-feat .n::before { content: '✕ '; color: #444; }
+
+    /* Contact */
+    .cont-g { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+    .cont-info h3 { margin-bottom: 12px; }
+    .cont-info p { color: var(--gray); margin-bottom: 20px; }
+    .c-item { display: flex; gap: 12px; margin-bottom: 12px; font-size: .95rem; }
+    .form { background: var(--card); padding: 28px; border-radius: 10px; }
+    .fg { margin-bottom: 15px; }
+    .fg label { display: block; margin-bottom: 5px; font-size: .8rem; color: var(--gray); }
+    .fg input, .fg textarea, .fg select { width: 100%; padding: 11px; background: var(--bg); border: 1px solid #333; border-radius: 5px; color: #fff; font-family: inherit; }
+    .fg input:focus, .fg textarea:focus { outline: none; border-color: var(--p); }
+    .fg textarea { resize: vertical; min-height: 70px; }
+
+    /* Footer */
+    footer { background: #0a0a0a; padding: 40px 0 20px; text-align: center; border-top: 1px solid #222; }
+    .ft-links { display: flex; justify-content: center; gap: 25px; margin-bottom: 20px; flex-wrap: wrap; }
+    .ft-links a { color: var(--gray); font-size: .9rem; transition: .3s; }
+    .ft-links a:hover { color: var(--p); }
+    .copy { color: #444; font-size: .8rem; }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .nav-links { position: fixed; top: 65px; right: -100%; width: 220px; height: 100vh; background: var(--card); flex-direction: column; padding: 30px; gap: 20px; transition: .3s; box-shadow: -5px 0 15px rgba(0,0,0,.5); }
+      .nav-links.open { right: 0; }
+      .menu { display: block; }
+      .hero h1 { font-size: 2.6rem; }
+      .st-grid, .prog-g, .price-g, .about-g, .cont-g { grid-template-columns: 1fr; }
+      .price-c.pop { transform: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <header id="header">
+    <div class="container nav">
+      <a href="#" class="logo">STRIDE <span>RUN</span></a>
+      <nav class="nav-links" id="nav">
+        <a href="#about">О нас</a>
+        <a href="#programs">Программы</a>
+        <a href="#schedule">Расписание</a>
+        <a href="#pricing">Цены</a>
+        <a href="#contact">Контакты</a>
+      </nav>
+      <div class="menu" onclick="toggleNav()">☰</div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container hero-content fade">
+      <h1>Беги.<br>Живи.<br><span>Побеждай.</span></h1>
+      <p>Присоединяйся к сообществу бегунов любого уровня. Тренировки, поддержка и мотивация для твоих целей.</p>
+      <div class="hero-btns">
+        <a href="#contact" class="btn btn-p">Записаться</a>
+        <a href="#programs" class="btn btn-o">Программы</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="stats">
+    <div class="container st-grid">
+      <div class="fade"><div class="st-num">500+</div><div class="st-txt">Участников</div></div>
+      <div class="fade"><div class="st-num">12</div><div class="st-txt">Тренеров</div></div>
+      <div class="fade"><div class="st-num">8</div><div class="st-txt">Лет работы</div></div>
+      <div class="fade"><div class="st-num">50+</div><div class="st-txt">Тренировок/мес</div></div>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="container about-g">
+      <div class="about-img fade">
+        <img src="https://images.unsplash.com/photo-1452626038306-3aae5e347961?auto=format&fit=crop&w=800&q=80" alt="Группа бегунов на тренировке">
+      </div>
+      <div class="about-txt fade">
+        <h2>Мы — <span>сообщество</span> бегунов</h2>
+        <p>STRIDE RUN создан для тех, кто хочет бегать с удовольствием и прогрессом. Мы объединяем новичков и опытных атлетов на лучших маршрутах города.</p>
+        <p>Наши тренеры помогут поставить технику, избежать травм и достичь личных рекордов.</p>
+        <div class="feat">
+          <div class="feat-item">🎯 Персональный план</div>
+          <div class="feat-item">📊 Анализ прогресса</div>
+          <div class="feat-item">🏆 Подготовка к стартам</div>
+          <div class="feat-item">🤝 Дружное комьюнити</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="programs" class="programs">
+    <div class="container">
+      <h2 class="st fade">Наши <span>программы</span></h2>
+      <p class="sd fade">Выберите подходящий формат тренировок</p>
+      <div class="prog-g">
+        <div class="prog-c fade">
+          <div class="prog-ic">🐣</div>
+          <h3>Для начинающих</h3>
+          <p>Плавный вход в бег. Учимся дышать, ставить стопу и увеличивать дистанцию без стресса.</p>
+          <div class="prog-det">
+            <b>Длительность:</b> 8 недель<br>
+            <b>Частота:</b> 3 раза/нед<br>
+            <b>Цель:</b> 5 км без остановок
+          </div>
+        </div>
+        <div class="prog-c fade">
+          <div class="prog-ic">⚡</div>
+          <h3>Продвинутый</h3>
+          <p>Интервалы, темповый бег и работа над выносливостью для тех, кто уже бегает регулярно.</p>
+          <div class="prog-det">
+            <b>Длительность:</b> 12 недель<br>
+            <b>Частота:</b> 4 раза/нед<br>
+            <b>Цель:</b> Полумарафон
+          </div>
+        </div>
+        <div class="prog-c fade">
+          <div class="prog-ic">🏅</div>
+          <h3>Марафон</h3>
+          <p>Полноценная подготовка к 42.2 км. Включает ОФП, нутрициологию и тактику старта.</p>
+          <div class="prog-det">
+            <b>Длительность:</b> 16 недель<br>
+            <b>Частота:</b> 5 раз/нед<br>
+            <b>Цель:</b> Марафон
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="schedule">
+    <div class="container">
+      <h2 class="st fade">Расписание <span>тренировок</span></h2>
+      <table class="sched fade">
+        <thead><tr><th>Время</th><th>Пн</th><th>Вт</th><th>Ср</th><th>Чт</th><th>Пт</th><th>Сб</th></tr></thead>
+        <tbody>
+          <tr><td><b>07:00</b></td><td class="on">Утро</td><td>—</td><td class="on">Утро</td><td>—</td><td class="on">Утро</td><td class="on">Длительный</td></tr>
+          <tr><td><b>10:00</b></td><td>—</td><td class="on">Силовая</td><td>—</td><td class="on">Силовая</td><td>—</td><td>—</td></tr>
+          <tr><td><b>18:30</b></td><td class="on">Интервалы</td><td class="on">Темп</td><td class="on">Интервалы</td><td class="on">Темп</td><td class="on">Легкий</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="pricing" class="pricing">
+    <div class="container">
+      <h2 class="st fade">Тарифы <span>участия</span></h2>
+      <div class="price-g">
+        <div class="price-c fade">
+          <h3>Базовый</h3>
+          <div class="price-am">2 900₽ <span>/мес</span></div>
+          <ul class="price-feat">
+            <li class="y">3 групповые тренировки</li>
+            <li class="y">Чат клуба</li>
+            <li class="n">Персональный план</li>
+            <li class="n">Силовые тренировки</li>
+          </ul>
+          <a href="#contact" class="btn btn-o" style="width:100%">Выбрать</a>
+        </div>
+        <div class="price-c pop fade">
+          <h3>Продвинутый</h3>
+          <div class="price-am">5 900₽ <span>/мес</span></div>
+          <ul class="price-feat">
+            <li class="y">5 групповых тренировок</li>
+            <li class="y">Чат клуба</li>
+            <li class="y">Персональный план</li>
+            <li class="n">Нутрициолог</li>
+          </ul>
+          <a href="#contact" class="btn btn-p" style="width:100%">Выбрать</a>
+        </div>
+        <div class="price-c fade">
+          <h3>Премиум</h3>
+          <div class="price-am">9 900₽ <span>/мес</span></div>
+          <ul class="price-feat">
+            <li class="y">Безлимитные тренировки</li>
+            <li class="y">Чат клуба</li>
+            <li class="y">Персональный план</li>
+            <li class="y">Консультация нутрициолога</li>
+          </ul>
+          <a href="#contact" class="btn btn-o" style="width:100%">Выбрать</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="container cont-g">
+      <div class="cont-info fade">
+        <h3>Свяжитесь с нами</h3>
+        <p>Заполните форму, и мы запишем вас на пробную тренировку. Первая встреча — бесплатно!</p>
+        <div class="c-item">📍 Москва, Парк Горького, Главная аллея</div>
+        <div class="c-item">📞 +7 (495) 123-45-67</div>
+        <div class="c-item">✉️ hello@striderun.ru</div>
+        <div class="c-item">🕐 Пн-Пт: 06:30–21:00</div>
+      </div>
+      <form class="form fade" onsubmit="event.preventDefault(); alert('Спасибо! Мы свяжемся с вами.'); this.reset();">
+        <div class="fg">
+          <label>Имя</label>
+          <input type="text" placeholder="Ваше имя" required>
+        </div>
+        <div class="fg">
+          <label>Телефон</label>
+          <input type="tel" placeholder="+7 (___) ___-__-__" required>
+        </div>
+        <div class="fg">
+          <label>Программа</label>
+          <select>
+            <option>Пробная тренировка</option>
+            <option>Для начинающих</option>
+            <option>Продвинутый</option>
+            <option>Марафон</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label>Сообщение</label>
+          <textarea placeholder="Расскажите о вашем опыте..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-p" style="width:100%">Отправить заявку</button>
+      </form>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <div class="ft-links">
+        <a href="#about">О нас</a>
+        <a href="#programs">Программы</a>
+        <a href="#schedule">Расписание</a>
+        <a href="#pricing">Цены</a>
+        <a href="#contact">Контакты</a>
+      </div>
+      <p class="copy">© 2026 STRIDE RUN. Все права защищены.</p>
+    </div>
+  </footer>
+
+  <script>
+    window.addEventListener('scroll', () => {
+      document.getElementById('header').classList.toggle('scrolled', window.scrollY > 50);
+    });
+    function toggleNav() {
+      document.getElementById('nav').classList.toggle('open');
+    }
+    document.querySelectorAll('.nav-links a').forEach(l => {
+      l.addEventListener('click', () => document.getElementById('nav').classList.remove('open'));
+    });
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('show'); });
+    }, { threshold: 0.15 });
+    document.querySelectorAll('.fade').forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
